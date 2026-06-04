@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="SUP-борд">
+  <rect width="960" height="720" fill="#d5e7ee"/>
+  <path d="M0 475c140-48 243 52 383 10s245-78 382-18c78 34 134 36 195 16v237H0z" fill="#7eb4c6"/>
+  <path d="M184 408c124-96 408-116 600-48 22 8 28 38 8 52-150 104-474 124-626 40-20-11-2-29 18-44z" fill="#f7f8f6" stroke="#101318" stroke-width="18"/>
+  <path d="M302 418c104-40 276-50 398-20" stroke="#e33f2f" stroke-width="26" stroke-linecap="round"/>
+  <path d="M618 204l118 292" stroke="#101318" stroke-width="18" stroke-linecap="round"/>
+  <path d="M568 190l92 26" stroke="#101318" stroke-width="20" stroke-linecap="round"/>
+  <path d="M704 494l86 34" stroke="#101318" stroke-width="20" stroke-linecap="round"/>
+</svg>

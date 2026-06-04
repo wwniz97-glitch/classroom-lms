@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Гравийный велосипед">
+  <rect width="960" height="720" fill="#ead8c3"/>
+  <path d="M0 528h960v192H0z" fill="#c7aa89"/>
+  <circle cx="286" cy="520" r="116" fill="none" stroke="#101318" stroke-width="24"/>
+  <circle cx="684" cy="520" r="116" fill="none" stroke="#101318" stroke-width="24"/>
+  <path d="M286 520l154-170 112 170H286l276-178 122 178" fill="none" stroke="#101318" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M438 350h122" stroke="#e33f2f" stroke-width="28" stroke-linecap="round"/>
+  <path d="M560 342l-36-86h-82" stroke="#101318" stroke-width="22" stroke-linecap="round"/>
+  <path d="M652 374l70-86h76" fill="none" stroke="#101318" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="440" cy="520" r="24" fill="#e33f2f"/>
+</svg>

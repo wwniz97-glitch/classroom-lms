@@ -1,0 +1,15 @@
+{
+  "appId": "ru.classroom.lms",
+  "appName": "Classroom",
+  "webDir": "dist/mobile-web",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#24625f",
+      "showSpinner": false
+    }
+  }
+}

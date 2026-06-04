@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Электровелосипед">
+  <rect width="960" height="720" fill="#dce2ef"/>
+  <path d="M0 528h960v192H0z" fill="#aeb8c9"/>
+  <circle cx="276" cy="520" r="112" fill="none" stroke="#101318" stroke-width="26"/>
+  <circle cx="704" cy="520" r="112" fill="none" stroke="#101318" stroke-width="26"/>
+  <path d="M276 520l162-178 116 178H276l286-196 142 196" fill="none" stroke="#101318" stroke-width="26" stroke-linejoin="round"/>
+  <rect x="438" y="420" width="128" height="78" rx="14" fill="#e33f2f"/>
+  <path d="M438 342h130" stroke="#101318" stroke-width="28" stroke-linecap="round"/>
+  <path d="M568 324l-40-92h-92" stroke="#101318" stroke-width="22" stroke-linecap="round"/>
+  <path d="M666 372l74-96h78" stroke="#101318" stroke-width="22" stroke-linecap="round"/>
+  <path d="M484 444l34 22-42 18 34 20" fill="none" stroke="#f7f8f6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

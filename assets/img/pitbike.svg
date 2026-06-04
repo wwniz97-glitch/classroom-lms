@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Питбайк">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#242a30"/><stop offset="1" stop-color="#e33f2f"/></linearGradient></defs>
+  <rect width="960" height="720" fill="#dde3e8"/>
+  <path d="M0 520h960v200H0z" fill="#b9c4cc"/>
+  <circle cx="270" cy="520" r="94" fill="none" stroke="#101318" stroke-width="28"/>
+  <circle cx="696" cy="520" r="104" fill="none" stroke="#101318" stroke-width="28"/>
+  <path d="M280 512l145-150 150 156 126-224" fill="none" stroke="#101318" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M408 352h198l64 72H504z" fill="url(#g)"/>
+  <path d="M562 308h154l60-54" fill="none" stroke="#101318" stroke-width="28" stroke-linecap="round"/>
+  <path d="M390 330l-62-74h-96" fill="none" stroke="#101318" stroke-width="26" stroke-linecap="round"/>
+  <path d="M430 275h130" stroke="#101318" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="270" cy="520" r="16" fill="#e33f2f"/><circle cx="696" cy="520" r="16" fill="#e33f2f"/>
+</svg>

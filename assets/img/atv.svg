@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Квадроцикл">
+  <rect width="960" height="720" fill="#d9ded7"/>
+  <path d="M0 512h960v208H0z" fill="#aeb7ad"/>
+  <circle cx="250" cy="522" r="96" fill="none" stroke="#101318" stroke-width="34"/>
+  <circle cx="710" cy="522" r="96" fill="none" stroke="#101318" stroke-width="34"/>
+  <path d="M250 494h466l-54-124H354z" fill="#101318"/>
+  <path d="M354 370l92-98h196l110 98" fill="#e33f2f"/>
+  <path d="M430 270l-42-70h-86" stroke="#101318" stroke-width="28" stroke-linecap="round"/>
+  <path d="M642 270l54-78h112" stroke="#101318" stroke-width="28" stroke-linecap="round"/>
+  <rect x="414" y="394" width="218" height="70" rx="14" fill="#f7f8f6"/>
+  <circle cx="250" cy="522" r="20" fill="#e33f2f"/><circle cx="710" cy="522" r="20" fill="#e33f2f"/>
+</svg>

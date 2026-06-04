@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Электросамокат">
+  <rect width="960" height="720" fill="#dce7e4"/>
+  <path d="M0 520h960v200H0z" fill="#aebfba"/>
+  <circle cx="300" cy="540" r="62" fill="none" stroke="#101318" stroke-width="26"/>
+  <circle cx="690" cy="540" r="62" fill="none" stroke="#101318" stroke-width="26"/>
+  <path d="M308 538h320c58 0 86-28 94-74" fill="none" stroke="#101318" stroke-width="32" stroke-linecap="round"/>
+  <path d="M660 480l-50-250" stroke="#101318" stroke-width="28" stroke-linecap="round"/>
+  <path d="M560 232h146" stroke="#e33f2f" stroke-width="32" stroke-linecap="round"/>
+  <rect x="392" y="486" width="220" height="46" rx="23" fill="#e33f2f"/>
+  <path d="M612 230l-34 84" stroke="#101318" stroke-width="18" stroke-linecap="round"/>
+</svg>

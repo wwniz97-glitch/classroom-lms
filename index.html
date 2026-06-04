@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DriveHub | Мототехника, велосипеды, SUP и электротранспорт</title>
+    <meta
+      name="description"
+      content="Каталог мототехники, велосипедов, электросамокатов, SUP-бордов и квадроциклов с наличием, характеристиками и заявкой на покупку."
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="DriveHub">
+        <span class="brand-mark">D</span>
+        <span>DriveHub</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#catalog">Каталог</a>
+        <a href="#service">Сервис</a>
+        <a href="#delivery">Доставка</a>
+        <a href="miniapp.html">Mini App</a>
+      </nav>
+      <a class="header-action" href="tel:+79990000000">+7 999 000-00-00</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-media" role="img" aria-label="Квадроцикл и электротранспорт в шоуруме"></div>
+        <div class="hero-content">
+          <p class="eyebrow">Техника для движения, отдыха и работы</p>
+          <h1>DriveHub</h1>
+          <p class="hero-copy">
+            Мототехника, велосипеды, электросамокаты, квадроциклы и SUP-борды с понятным наличием,
+            консультацией и быстрым оформлением.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#catalog">Смотреть каталог</a>
+            <a class="button ghost" href="miniapp.html">Открыть mini app</a>
+          </div>
+          <div class="hero-stats" aria-label="Преимущества">
+            <span><strong>70+</strong> моделей</span>
+            <span><strong>1 день</strong> доставка по городу</span>
+            <span><strong>0 ₽</strong> подбор</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section intro-grid">
+        <div>
+          <p class="section-kicker">Шоурум и онлайн-витрина</p>
+          <h2>Клиент сразу видит, что есть в наличии и чем модели отличаются.</h2>
+        </div>
+        <div class="feature-strip" id="service">
+          <article>
+            <span>01</span>
+            <h3>Подбор</h3>
+            <p>Помогаем выбрать по росту, весу, маршрутам, бюджету и опыту.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Проверка</h3>
+            <p>Перед выдачей техника проходит сборку, настройку и контроль.</p>
+          </article>
+          <article id="delivery">
+            <span>03</span>
+            <h3>Доставка</h3>
+            <p>Привозим по городу, готовим документы и объясняем обслуживание.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="catalog">
+        <div class="section catalog-head">
+          <div>
+            <p class="section-kicker">Каталог</p>
+            <h2>Популярные позиции</h2>
+          </div>
+          <div class="catalog-tools">
+            <label class="search">
+              <span>Поиск</span>
+              <input id="searchInput" type="search" placeholder="Модель, тип, бренд" />
+            </label>
+            <label class="select">
+              <span>Сортировка</span>
+              <select id="sortSelect">
+                <option value="popular">Сначала популярные</option>
+                <option value="priceAsc">Цена по возрастанию</option>
+                <option value="priceDesc">Цена по убыванию</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="section category-tabs" id="categoryTabs" aria-label="Категории"></div>
+        <div class="section product-grid" id="productGrid" aria-live="polite"></div>
+      </section>
+
+      <section class="section order-band">
+        <div>
+          <p class="section-kicker">Оформление</p>
+          <h2>Можно начать с сайта, а покупку завершить в Telegram.</h2>
+          <p>
+            Mini app хранит каталог, корзину, карточку товара и готовое место для оплаты через Telegram
+            Payments или ссылку банка.
+          </p>
+        </div>
+        <a class="button primary" href="miniapp.html">Перейти в mini app</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>DriveHub</span>
+      <span>Каталог мототехники и активного отдыха</span>
+      <a href="mailto:sales@drivehub.example">sales@drivehub.example</a>
+    </footer>
+
+    <script type="module" src="assets/landing.js?v=local-assets"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Classroom - Учебный кабинет",
+  "short_name": "Classroom",
+  "description": "Уроки, задания и онлайн-занятия в одном приложении.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3f4",
+  "theme_color": "#24625f",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

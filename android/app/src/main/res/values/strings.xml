@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Classroom</string>
+    <string name="title_activity_main">Classroom</string>
+    <string name="package_name">ru.classroom.lms</string>
+    <string name="custom_url_scheme">ru.classroom.lms</string>
+</resources>

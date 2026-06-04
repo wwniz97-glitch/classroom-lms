@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DriveHub Mini App</title>
+    <link rel="stylesheet" href="assets/miniapp.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p>DriveHub</p>
+          <h1>Каталог</h1>
+        </div>
+        <button class="icon-button" id="cartButton" aria-label="Корзина">
+          <span class="cart-icon">⌁</span>
+          <strong id="cartCount">0</strong>
+        </button>
+      </header>
+
+      <section class="search-row">
+        <input id="appSearch" type="search" placeholder="Найти технику" />
+        <select id="appAvailability" aria-label="Наличие">
+          <option value="all">Все</option>
+          <option value="in-stock">В наличии</option>
+          <option value="preorder">Под заказ</option>
+        </select>
+      </section>
+
+      <nav class="chip-row" id="appCategories" aria-label="Категории"></nav>
+      <section class="app-list" id="appList" aria-live="polite"></section>
+    </main>
+
+    <dialog class="product-dialog" id="productDialog">
+      <button class="dialog-close" id="closeProduct" aria-label="Закрыть">×</button>
+      <div id="dialogBody"></div>
+    </dialog>
+
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина">
+      <div class="drawer-head">
+        <h2>Корзина</h2>
+        <button class="dialog-close" id="closeCart" aria-label="Закрыть">×</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="drawer-total">
+        <span>Итого</span>
+        <strong id="cartTotal">0 ₽</strong>
+      </div>
+      <button class="pay-button" id="payButton">Оформить и оплатить</button>
+    </aside>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <script type="module" src="assets/miniapp.js?v=local-assets"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+.git
+node_modules
+android
+ios
+dist
+*.zip
+*.log
+school-app/data/store.json

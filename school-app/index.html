@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classroom | Учебный кабинет</title>
+    <meta name="description" content="Кабинет онлайн-школы: уроки, посещаемость, оценки и домашние задания." />
+    <meta name="theme-color" content="#24625f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/app.css?v=16" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="logo" href="#" aria-label="Classroom">
+          <span>C</span>
+          <strong>Classroom</strong>
+        </a>
+        <nav class="navigation" id="navigation" aria-label="Разделы"></nav>
+        <section class="sidebar-course">
+          <p>Текущий курс</p>
+          <strong>Английский B1</strong>
+          <span>24 из 36 уроков</span>
+          <div class="course-progress"><i></i></div>
+        </section>
+      </aside>
+
+      <header class="mobile-header">
+        <a class="logo" href="#" aria-label="Classroom"><span>C</span><strong>Classroom</strong></a>
+        <button class="notice-button" aria-label="Уведомления"><span></span>3</button>
+      </header>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="date-label">Понедельник, 25 мая</p>
+            <h1 id="pageTitle">Сегодня</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="notice-button desktop-only" aria-label="Уведомления"><span></span>3</button>
+            <div class="sync-state"><span></span>Синхронизировано</div>
+            <button class="profile" id="accountButton" aria-label="Сменить аккаунт">
+              <span id="profileAvatar">АК</span>
+              <div>
+                <strong id="profileName">Анна Кузнецова</strong>
+                <small id="profileRole">Ученик</small>
+              </div>
+            </button>
+          </div>
+        </header>
+        <section id="content" class="content" aria-live="polite"></section>
+      </main>
+
+      <nav class="mobile-nav" id="mobileNavigation" aria-label="Разделы"></nav>
+    </div>
+
+    <section class="meeting" id="meeting" aria-label="Видеоурок" hidden>
+      <header class="meeting-header">
+        <div>
+          <p id="meetingStatus">В эфире</p>
+          <h2 id="meetingTitle">Разговорная практика</h2>
+        </div>
+        <div class="meeting-meta">
+          <span class="recording">ЭФИР</span>
+          <span id="meetingTimer">12:45</span>
+        </div>
+      </header>
+      <div class="meeting-stage">
+        <article class="speaker stream-tile">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <div class="stream-placeholder" id="remotePlaceholder">
+            <div class="video-avatar teacher-avatar" id="remoteInitials">МП</div>
+            <p id="remotePrompt">Ожидаем второго участника</p>
+          </div>
+          <footer><strong id="remoteName">Собеседник</strong> <span id="connectionState">Подключение...</span></footer>
+        </article>
+        <div class="call-sidebar">
+          <article class="self-view stream-tile">
+            <video id="localVideo" autoplay playsinline muted></video>
+            <div class="stream-placeholder" id="localPlaceholder">
+              <div class="video-avatar" id="localInitials">АК</div>
+            </div>
+            <footer>Вы <span id="selfMicState">Микрофон включен</span></footer>
+          </article>
+          <article class="participants-panel">
+            <div class="meeting-panel-title"><strong>На занятии</strong><span id="participantCount">0</span></div>
+            <form class="room-settings" id="roomSettings" hidden>
+              <label><input name="admission" type="checkbox" checked> Вход после подтверждения</label>
+              <label><input name="muteStudentsOnJoin" type="checkbox" checked> Микрофон выключен при входе</label>
+              <label><input name="cameraOffOnJoin" type="checkbox" checked> Камера выключена при входе</label>
+              <div>
+                <button type="button" data-room-action="muteAll">Выключить звук всем</button>
+                <button type="button" data-room-action="cameraOffAll">Выключить видео всем</button>
+              </div>
+            </form>
+            <div class="participants-list" id="participantsList"></div>
+          </article>
+          <article class="lesson-chat">
+            <div class="meeting-panel-title"><strong>Чат урока</strong></div>
+            <div class="lesson-chat-list" id="lessonChatList"></div>
+            <form id="lessonChatForm">
+              <input name="text" maxlength="500" required placeholder="Вопрос или проблема со связью">
+              <button type="submit" aria-label="Отправить сообщение">Отправить</button>
+            </form>
+          </article>
+        </div>
+      </div>
+      <article class="call-info">
+        <strong id="callInfoTitle">Подключаемся к уроку</strong>
+        <p id="callInfoText">Разрешите камеру и микрофон, когда браузер запросит доступ.</p>
+      </article>
+      <footer class="meeting-controls">
+        <button id="micButton" class="control active mic-control" aria-label="Выключить микрофон" aria-pressed="true"><span class="mic-glyph" aria-hidden="true"></span><span>Микрофон</span></button>
+        <button id="cameraButton" class="control active" aria-label="Выключить камеру" aria-pressed="true">Камера</button>
+        <button id="shareButton" class="control" aria-label="Показ экрана" aria-pressed="false">Экран</button>
+        <button id="handButton" class="control hand-control" aria-label="Поднять руку" aria-pressed="false" hidden>Поднять руку</button>
+        <button id="endCall" class="end-call">Завершить</button>
+      </footer>
+    </section>
+
+    <section class="auth-gate" id="authGate" aria-label="Вход в Classroom" hidden>
+      <div class="auth-panel">
+        <div class="auth-brand">
+          <span>C</span>
+          <strong>Classroom</strong>
+        </div>
+        <p class="auth-kicker">Учебная платформа</p>
+        <div id="regularLogin">
+          <div class="auth-tabs" aria-label="Вход или регистрация">
+            <button class="active" id="showLogin" type="button">Вход</button>
+            <button id="showSignup" type="button">Регистрация</button>
+          </div>
+          <div id="loginBlock">
+            <h2>Войти в кабинет</h2>
+            <p class="auth-copy">Войдите по номеру телефона. Мы отправим одноразовый код подтверждения.</p>
+            <form class="login-form" id="loginForm">
+              <label>Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 999 000-00-00"></label>
+              <label class="otp-field" id="loginCodeField" hidden>Код из SMS<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+              <p class="demo-code" id="loginDemoCode" hidden></p>
+              <p class="login-error" id="loginError" role="alert" hidden></p>
+              <button class="primary-button" id="loginSubmit" type="submit">Получить код</button>
+            </form>
+          </div>
+          <div id="signupBlock" hidden>
+            <h2>Создать кабинет</h2>
+            <p class="auth-copy">Зарегистрируйтесь по телефону, чтобы преподаватель мог добавить вас в группу.</p>
+            <form class="login-form" id="signupForm">
+              <label>ФИО<input name="name" required autocomplete="name" placeholder="Иванов Иван Иванович"></label>
+              <label>Дата рождения<input name="birthDate" type="date" required autocomplete="bday"></label>
+              <label>Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 999 000-00-00"></label>
+              <label class="otp-field" id="signupCodeField" hidden>Код из SMS<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+              <p class="demo-code" id="signupDemoCode" hidden></p>
+              <p class="login-error" id="signupError" role="alert" hidden></p>
+              <button class="primary-button" id="signupSubmit" type="submit">Получить код</button>
+            </form>
+          </div>
+        </div>
+        <div class="invite-register" id="inviteRegister" hidden>
+          <h2>Присоединиться к группе</h2>
+          <div class="invite-course" id="inviteCourse"></div>
+          <form class="login-form" id="registerForm">
+            <label>ФИО<input name="name" required autocomplete="name" placeholder="Иванов Иван Иванович"></label>
+            <label>Дата рождения<input name="birthDate" type="date" required autocomplete="bday"></label>
+            <label>Телефон ученика или родителя<input name="phone" type="tel" required autocomplete="tel" placeholder="+7 999 000-00-00"></label>
+            <label class="otp-field" id="registerCodeField" hidden>Код из SMS<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+            <p class="demo-code" id="registerDemoCode" hidden></p>
+            <p class="login-error" id="registerError" role="alert" hidden></p>
+            <button class="primary-button" id="registerSubmit" type="submit">Получить код</button>
+          </form>
+          <button class="text-button" id="backToLogin">Вернуться ко входу</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="assets/app.js?v=29"></script>
+  </body>
+</html>

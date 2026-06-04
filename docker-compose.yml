@@ -1,0 +1,19 @@
+services:
+  classroom:
+    build: .
+    container_name: classroom-lms
+    restart: unless-stopped
+    ports:
+      - "8127:8127"
+    environment:
+      CLASSROOM_HOST: 0.0.0.0
+      CLASSROOM_PORT: 8127
+      CLASSROOM_SMS_MODE: demo
+      CLASSROOM_TEACHER_PASSWORD: change-me-teacher
+      CLASSROOM_STUDENT_PASSWORD: change-me-student
+      CLASSROOM_STORE_PATH: /app/school-app/data/store.json
+    volumes:
+      - classroom-lms-data:/app/school-app/data
+
+volumes:
+  classroom-lms-data:

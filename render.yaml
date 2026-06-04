@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: classroom-lms
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /school-app/
+    envVars:
+      - key: CLASSROOM_HOST
+        value: 0.0.0.0
+      - key: CLASSROOM_SMS_MODE
+        value: demo
+      - key: CLASSROOM_STORE_PATH
+        value: /var/data/store.json
+      - key: CLASSROOM_TEACHER_PASSWORD
+        sync: false
+      - key: CLASSROOM_STUDENT_PASSWORD
+        sync: false
+    disk:
+      name: classroom-data
+      mountPath: /var/data
+      sizeGB: 1
