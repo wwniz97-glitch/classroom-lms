@@ -662,13 +662,17 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
                 elif record["purpose"] != "signup":
                     self.send_json({"error": "Аккаунт с этим телефоном не найден."}, HTTPStatus.NOT_FOUND)
                     return
+                new_password = str(body.get("password", "")).strip()
+                if len(new_password) < 6:
+                    self.send_json({"error": "Придумайте пароль не менее 6 символов."}, HTTPStatus.BAD_REQUEST)
+                    return
                 initials = "".join(part[:1].upper() for part in full_name.split()[:2]) or "ST"
                 student_id = f"student-{secrets.token_hex(5)}"
                 user = {
                     "id": student_id,
                     "phone": phone,
                     "email": "",
-                    "password": password_record(secrets.token_urlsafe(18)),
+                    "password": password_record(new_password),
                     "role": "student",
                     "name": full_name,
                     "birthDate": birth_date,
@@ -697,6 +701,17 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
                 invitation["accepted"] = True
                 save_store(store)
             LOGIN_CODES.pop(phone, None)
+            token = secrets.token_urlsafe(32)
+            SESSIONS[token] = user["id"]
+            self.send_json({"token": token, "profile": public_user(user)})
+            return
+        if path == "/api/auth/login-phone":
+            phone = normalize_phone(str(body.get("phone", "")))
+            password = str(body.get("password", ""))
+            user = next((item for item in store["users"] if item.get("phone") == phone), None)
+            if not user or not password_valid(password, user["password"]):
+                self.send_json({"error": "Неверный телефон или пароль."}, HTTPStatus.UNAUTHORIZED)
+                return
             token = secrets.token_urlsafe(32)
             SESSIONS[token] = user["id"]
             self.send_json({"token": token, "profile": public_user(user)})

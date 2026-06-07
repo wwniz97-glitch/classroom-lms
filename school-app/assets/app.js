@@ -1316,25 +1316,19 @@ async function completePhoneLogin(credentials) {
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const credentials = Object.fromEntries(new FormData(event.target).entries());
-  if (!loginCodeRequested) {
-    try {
-      const payload = await api("/auth/request-code", {
-        method: "POST",
-        body: JSON.stringify({ phone: credentials.phone, purpose: "login" })
-      });
-      loginCodeRequested = true;
-      loginCodeField.hidden = false;
-      loginSubmit.textContent = "Войти";
-      if (payload.demoCode) {
-        loginDemoCode.hidden = false;
-        loginDemoCode.textContent = `Тестовый код: ${payload.demoCode}`;
-      }
-    } catch (error) {
-      showLoginError(error.message);
-    }
-    return;
+  try {
+    showLoginError();
+    const payload = await api("/auth/login-phone", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    });
+    token = payload.token;
+    sessionStorage.setItem(tokenKey, token);
+    state.view = "today";
+    await syncData();
+  } catch (error) {
+    showLoginError(error.message);
   }
-  completePhoneLogin(credentials);
 });
 
 signupForm.addEventListener("submit", async (event) => {
@@ -1349,6 +1343,7 @@ signupForm.addEventListener("submit", async (event) => {
       });
       signupCodeRequested = true;
       signupCodeField.hidden = false;
+      document.querySelector("#signupPasswordField").hidden = false;
       signupSubmit.textContent = "Создать кабинет";
       if (response.demoCode) {
         signupDemoCode.hidden = false;
@@ -1419,9 +1414,10 @@ document.querySelector("#accountButton").addEventListener("click", () => {
   loginCodeRequested = false;
   loginCodeField.hidden = true;
   loginDemoCode.hidden = true;
-  loginSubmit.textContent = "Получить код";
+  loginSubmit.textContent = "Войти";
   signupCodeRequested = false;
   signupCodeField.hidden = true;
+  document.querySelector("#signupPasswordField").hidden = true;
   signupDemoCode.hidden = true;
   signupSubmit.textContent = "Получить код";
   authMode = "login";

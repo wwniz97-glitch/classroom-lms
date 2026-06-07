@@ -133,13 +133,12 @@
           </div>
           <div id="loginBlock">
             <h2>Войти в кабинет</h2>
-            <p class="auth-copy">Войдите по номеру телефона. Мы позвоним и продиктуем одноразовый код.</p>
+            <p class="auth-copy">Введите телефон и пароль от вашего аккаунта.</p>
             <form class="login-form" id="loginForm">
               <label>Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 999 000-00-00"></label>
-              <label class="otp-field" id="loginCodeField" hidden>Код из звонка<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
-              <p class="demo-code" id="loginDemoCode" hidden></p>
+              <label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••"></label>
               <p class="login-error" id="loginError" role="alert" hidden></p>
-              <button class="primary-button" id="loginSubmit" type="submit">Получить код</button>
+              <button class="primary-button" id="loginSubmit" type="submit">Войти</button>
             </form>
           </div>
           <div id="signupBlock" hidden>
@@ -150,6 +149,7 @@
               <label>Дата рождения<input name="birthDate" type="date" required autocomplete="bday"></label>
               <label>Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 999 000-00-00"></label>
               <label class="otp-field" id="signupCodeField" hidden>Код из звонка<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+              <label class="otp-field" id="signupPasswordField" hidden>Придумайте пароль<input name="password" type="password" autocomplete="new-password" minlength="6" placeholder="не менее 6 символов"></label>
               <p class="demo-code" id="signupDemoCode" hidden></p>
               <p class="login-error" id="signupError" role="alert" hidden></p>
               <button class="primary-button" id="signupSubmit" type="submit">Получить код</button>
