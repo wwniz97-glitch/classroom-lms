@@ -12,11 +12,38 @@ import re
 import secrets
 import sys
 import time
+import urllib.request
+import urllib.parse
 from datetime import date
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
+
+
+SMSC_LOGIN = os.environ.get("SMSC_LOGIN", "")
+SMSC_PASSWORD = os.environ.get("SMSC_PASSWORD", "")
+
+
+def send_sms(phone: str, text: str) -> bool:
+    if not SMSC_LOGIN or not SMSC_PASSWORD:
+        return False
+    try:
+        params = urllib.parse.urlencode({
+            "login": SMSC_LOGIN,
+            "psw": SMSC_PASSWORD,
+            "phones": phone,
+            "mes": text,
+            "fmt": 3,
+            "charset": "utf-8",
+        })
+        url = f"https://smsc.ru/sys/send.php?{params}"
+        with urllib.request.urlopen(url, timeout=10) as resp:
+            result = json.loads(resp.read().decode())
+            return "error" not in result
+    except Exception as exc:
+        sys.stdout.write(f"[SMS] Ошибка отправки: {exc}\n")
+        return False
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -594,8 +621,14 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
                 "inviteToken": str(body.get("inviteToken", "")),
             }
             response = {"ok": True, "expiresIn": 300}
-            if os.environ.get("CLASSROOM_SMS_MODE", "demo") == "demo":
+            sms_mode = os.environ.get("CLASSROOM_SMS_MODE", "demo")
+            if sms_mode == "demo":
                 response["demoCode"] = code
+            else:
+                text = f"Classroom: ваш код подтверждения {code}"
+                if not send_sms(phone, text):
+                    self.send_json({"error": "Не удалось отправить SMS. Попробуйте позже."}, HTTPStatus.SERVICE_UNAVAILABLE)
+                    return
             self.send_json(response)
             return
         if path == "/api/auth/verify-code":
