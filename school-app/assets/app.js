@@ -505,8 +505,20 @@ function renderGroups() {
       <section class="panel roster">
         <div class="panel-header"><h2>${activeGroup.title}</h2><span>${members.length} учеников</span></div>
         ${members.map((student) => `<div class="roster-row"><strong>${clean(student.name)}</strong><small>${clean(student.phone || "Телефон не указан")}</small><span>${state.attendance[student.id] === "absent" ? "Есть пропуск" : "Активен"}</span></div>`).join("")}
+        <form id="addByPhoneForm" class="invite-form">
+          <h3>Добавить зарегистрированного ученика</h3>
+          <p style="font-size:0.85em;color:#666;margin:0 0 8px">Если ученик уже создал аккаунт — введите его номер телефона.</p>
+          <input type="hidden" name="groupId" value="${activeGroup.id}">
+          <label>Телефон ученика
+            <input name="phone" type="tel" required placeholder="+7 999 000-00-00">
+          </label>
+          <p class="login-error" id="addByPhoneError" role="alert" hidden></p>
+          <p class="demo-code" id="addByPhoneSuccess" hidden></p>
+          <button class="primary-button" type="submit">Добавить в группу</button>
+        </form>
         <form id="inviteForm" class="invite-form">
-          <h3>Добавить ученика по телефону</h3>
+          <h3>Пригласить нового ученика</h3>
+          <p style="font-size:0.85em;color:#666;margin:0 0 8px">Пришлёт ссылку — ученик зарегистрируется и попадёт в группу.</p>
           <label>Группа
             <select name="groupId" required>
               ${state.groups.map((group) => `<option value="${group.id}" ${group.id === activeGroup.id ? "selected" : ""}>${clean(group.title)} · ${clean(group.course)}</option>`).join("")}
@@ -1241,6 +1253,27 @@ content.addEventListener("submit", async (event) => {
       method: "POST",
       body: JSON.stringify(Object.fromEntries(values.entries()))
     });
+  }
+  if (event.target.id === "addByPhoneForm") {
+    const errorEl = document.querySelector("#addByPhoneError");
+    const successEl = document.querySelector("#addByPhoneSuccess");
+    errorEl.hidden = true;
+    successEl.hidden = true;
+    const data = Object.fromEntries(values.entries());
+    try {
+      const student = await api(`/groups/${data.groupId}/add-by-phone`, {
+        method: "POST",
+        body: JSON.stringify({ phone: data.phone })
+      });
+      successEl.textContent = `${student.name} добавлен в группу.`;
+      successEl.hidden = false;
+      event.target.reset();
+      await syncData();
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.hidden = false;
+    }
+    return;
   }
   if (event.target.id === "inviteForm") {
     const invitation = await api("/invitations", {

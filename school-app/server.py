@@ -1312,6 +1312,34 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
             save_store(store)
             self.send_json(student, HTTPStatus.CREATED)
             return
+        if path.startswith("/api/groups/") and path.endswith("/add-by-phone"):
+            if not self.require_user(store, "teacher"):
+                return
+            group_id = path.split("/")[3]
+            group = next((item for item in store["groups"] if item["id"] == group_id), None)
+            if not group:
+                self.send_json({"error": "Группа не найдена."}, HTTPStatus.NOT_FOUND)
+                return
+            phone = normalize_phone(str(body.get("phone", "")))
+            if not phone:
+                self.send_json({"error": "Введите корректный номер телефона."}, HTTPStatus.BAD_REQUEST)
+                return
+            existing_user = next((item for item in store["users"] if item.get("phone") == phone), None)
+            if not existing_user:
+                self.send_json({"error": "Ученик с таким номером не зарегистрирован."}, HTTPStatus.NOT_FOUND)
+                return
+            if existing_user["id"] in group["studentIds"]:
+                self.send_json({"error": "Этот ученик уже в группе."}, HTTPStatus.CONFLICT)
+                return
+            group["studentIds"].append(existing_user["id"])
+            if not any(s["id"] == existing_user["id"] for s in store["students"]):
+                store["students"].append({"id": existing_user["id"], "name": existing_user["name"], "phone": phone})
+            store["attendance"].setdefault(existing_user["id"], "present")
+            store["grades"].setdefault(existing_user["id"], "")
+            store["submissions"].setdefault(existing_user["id"], {})
+            save_store(store)
+            self.send_json({"id": existing_user["id"], "name": existing_user["name"], "phone": phone}, HTTPStatus.CREATED)
+            return
         self.send_json({"error": "Маршрут не найден."}, HTTPStatus.NOT_FOUND)
 
     def do_PATCH(self) -> None:
