@@ -476,6 +476,11 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         request_url = urlparse(self.path)
         path = unquote(request_url.path)
+        if path == "/" or path == "":
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", "/school-app/")
+            self.end_headers()
+            return
         if path.startswith("/school-app/data/") or path.endswith(".py"):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
