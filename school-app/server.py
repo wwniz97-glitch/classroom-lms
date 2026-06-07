@@ -316,8 +316,10 @@ def load_store() -> dict:
                 question["correct"] = [question.get("correct", 0)]
                 changed = True
     for user in store["users"]:
-        if user["id"] == "teacher":
-            user.setdefault("phone", TEACHER_PHONE)
+        if user["id"] == "teacher" and TEACHER_PHONE:
+            if user.get("phone") != TEACHER_PHONE:
+                user["phone"] = TEACHER_PHONE
+                changed = True
         if user["id"] == "anna":
             user.setdefault("phone", STUDENT_PHONE)
     if changed:
