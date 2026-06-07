@@ -25,7 +25,7 @@ SMSC_LOGIN = os.environ.get("SMSC_LOGIN", "")
 SMSC_PASSWORD = os.environ.get("SMSC_PASSWORD", "")
 
 
-def send_sms(phone: str, text: str) -> bool:
+def send_sms(phone: str, code: str) -> bool:
     if not SMSC_LOGIN or not SMSC_PASSWORD:
         return False
     try:
@@ -33,9 +33,9 @@ def send_sms(phone: str, text: str) -> bool:
             "login": SMSC_LOGIN,
             "psw": SMSC_PASSWORD,
             "phones": phone,
-            "mes": text,
+            "mes": code,
             "fmt": 3,
-            "charset": "utf-8",
+            "call": 1,
         })
         url = f"https://smsc.ru/sys/send.php?{params}"
         with urllib.request.urlopen(url, timeout=10) as resp:
