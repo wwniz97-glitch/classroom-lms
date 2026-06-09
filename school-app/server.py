@@ -345,8 +345,10 @@ def load_store() -> dict:
             if user.get("phone") != TEACHER_PHONE:
                 user["phone"] = TEACHER_PHONE
                 changed = True
-        if user["id"] == "anna":
-            user.setdefault("phone", STUDENT_PHONE)
+        if user["id"] == "anna" and STUDENT_PHONE:
+            if user.get("phone") != STUDENT_PHONE:
+                user["phone"] = STUDENT_PHONE
+                changed = True
     if changed:
         save_store(store)
     return store
