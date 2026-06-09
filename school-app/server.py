@@ -24,6 +24,31 @@ from urllib.parse import parse_qs, unquote, urlparse
 SMSC_LOGIN = os.environ.get("SMSC_LOGIN", "")
 SMSC_PASSWORD = os.environ.get("SMSC_PASSWORD", "")
 
+LIVEKIT_URL = os.environ.get("LIVEKIT_URL", "")
+LIVEKIT_API_KEY = os.environ.get("LIVEKIT_API_KEY", "devkey")
+LIVEKIT_API_SECRET = os.environ.get("LIVEKIT_API_SECRET", "secret123classroom_livekit_key_2024")
+
+
+def _lk_b64(data: bytes | str) -> str:
+    if isinstance(data, str):
+        data = data.encode()
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def generate_livekit_token(identity: str, room_name: str) -> str:
+    header = _lk_b64(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")))
+    now = int(time.time())
+    payload = _lk_b64(json.dumps({
+        "iss": LIVEKIT_API_KEY,
+        "sub": identity,
+        "iat": now,
+        "nbf": now,
+        "exp": now + 21600,
+        "video": {"roomJoin": True, "room": room_name, "canPublish": True, "canSubscribe": True, "canPublishData": True},
+    }, separators=(",", ":")))
+    sig = _lk_b64(hmac.new(LIVEKIT_API_SECRET.encode(), f"{header}.{payload}".encode(), "sha256").digest())
+    return f"{header}.{payload}.{sig}"
+
 
 def send_sms(phone: str, code: str) -> bool:
     if not SMSC_LOGIN or not SMSC_PASSWORD:
@@ -568,6 +593,18 @@ class ClassroomHandler(SimpleHTTPRequestHandler):
                 "settings": room["settings"],
                 "self": room["members"].get(user["id"]),
             })
+        elif path == "/api/livekit/token":
+            if not LIVEKIT_URL:
+                self.send_json({"error": "LiveKit не настроен."}, HTTPStatus.SERVICE_UNAVAILABLE)
+                return
+            params = parse_qs(request_url.query)
+            lesson_id = params.get("lessonId", [""])[0]
+            if not lesson_id:
+                self.send_json({"error": "lessonId обязателен."}, HTTPStatus.BAD_REQUEST)
+                return
+            identity = user["phone"]
+            token = generate_livekit_token(identity, f"lesson-{lesson_id}")
+            self.send_json({"url": LIVEKIT_URL, "token": token})
         elif path == "/api/video/signals":
             params = parse_qs(request_url.query)
             lesson_id = params.get("lessonId", [""])[0]

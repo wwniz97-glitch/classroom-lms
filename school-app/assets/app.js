@@ -85,7 +85,7 @@ const selfMicState = document.querySelector("#selfMicState");
 const roomSettings = document.querySelector("#roomSettings");
 const handButton = document.querySelector("#handButton");
 let mediaStream = null;
-let peerConnection = null;
+let livekitRoom = null;
 let pollingTimer = null;
 let signalCursor = 0;
 let pendingCandidates = [];
@@ -915,7 +915,7 @@ async function refreshRoom() {
     const room = await api(`/video/room?lessonId=${encodeURIComponent(state.meeting)}`);
     displayRoom(room);
     applyRoomDirectives(room);
-    if (state.role === "student" && room.self?.admitted && !peerConnection && !mediaStarting) {
+    if (state.role === "student" && room.self?.admitted && !livekitRoom && !mediaStarting) {
       await connectMedia(room);
     }
   } catch (error) {
@@ -931,25 +931,11 @@ async function sendSignal(payload) {
 }
 
 async function receiveSignals() {
-  if (!state.meeting || !peerConnection) return;
+  if (!state.meeting || !livekitRoom) return;
   try {
     const response = await api(`/video/signals?lessonId=${encodeURIComponent(state.meeting)}&after=${signalCursor}`);
     for (const event of response.events) {
       signalCursor = Math.max(signalCursor, event.sequence);
-      const payload = event.payload;
-      if (payload.type === "offer" && state.role === "student") {
-        await peerConnection.setRemoteDescription(payload.description);
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-        await sendSignal({ type: "answer", description: peerConnection.localDescription });
-        await addPendingCandidates();
-      } else if (payload.type === "answer" && state.role === "teacher") {
-        await peerConnection.setRemoteDescription(payload.description);
-        await addPendingCandidates();
-      } else if (payload.type === "candidate") {
-        if (peerConnection.remoteDescription) await peerConnection.addIceCandidate(payload.candidate);
-        else pendingCandidates.push(payload.candidate);
-      }
     }
   } catch (error) {
     updateConnectionStatus("Нет связи", error.message);
@@ -962,92 +948,63 @@ async function addPendingCandidates() {
   }
 }
 
-async function connectMedia(room) {
-  if (mediaStarting || peerConnection) return;
+async function connectMedia(_room) {
+  if (mediaStarting || livekitRoom) return;
   mediaStarting = true;
-  updateConnectionStatus("Запрос доступа", "Разрешите камеру и микрофон в браузере.");
-  mediaStream = new MediaStream();
-  let hasMicrophone = false;
-  let hasCamera = false;
+  updateConnectionStatus("Подключение", "Подключаемся к серверу видеозвонков...");
   try {
-    const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    audioStream.getAudioTracks().forEach((track) => mediaStream.addTrack(track));
-    hasMicrophone = true;
-  } catch {
-    updateConnectionStatus("Микрофон недоступен", "Разрешите микрофон в настройках браузера и подключитесь снова.");
-  }
-  try {
-    const videoStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
-    videoStream.getVideoTracks().forEach((track) => mediaStream.addTrack(track));
-    hasCamera = true;
-  } catch {
-    localInitials.textContent = state.profile.initials;
-  }
-  if (state.role === "student") {
-    const self = room.self;
-    const audioTrack = mediaStream.getAudioTracks()[0];
-    const videoTrack = mediaStream.getVideoTracks()[0];
-    if (audioTrack) audioTrack.enabled = Boolean(self?.canMic && !self?.muted);
-    if (videoTrack) videoTrack.enabled = Boolean(self?.canCamera && !self?.cameraOff);
-  }
-  if (hasCamera) {
-    localVideo.srcObject = mediaStream;
-    localPlaceholder.classList.add("hidden");
-  }
-  setMicControl(Boolean(mediaStream.getAudioTracks()[0]?.enabled));
-  setCameraControl(Boolean(mediaStream.getVideoTracks()[0]?.enabled));
-  peerConnection = new RTCPeerConnection({
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" },
-      {
-        urls: "turn:openrelay.metered.ca:80",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      {
-        urls: "turn:openrelay.metered.ca:443",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      {
-        urls: "turn:openrelay.metered.ca:443?transport=tcp",
-        username: "openrelayproject",
-        credential: "openrelayproject"
+    const { url: lkUrl, token: lkToken } = await api(`/livekit/token?lessonId=${encodeURIComponent(state.meeting)}`);
+    const LK = window.LivekitClient;
+    livekitRoom = new LK.Room({ adaptiveStream: true, dynacast: true });
+    livekitRoom.on(LK.RoomEvent.TrackSubscribed, (track, _pub, participant) => {
+      if (track.kind === LK.Track.Kind.Video) {
+        track.attach(remoteVideo);
+        remotePlaceholder.classList.add("hidden");
+        remoteName.textContent = participant.identity;
+      } else if (track.kind === LK.Track.Kind.Audio) {
+        const el = track.attach();
+        el.autoplay = true;
+        document.body.appendChild(el);
       }
-    ]
-  });
-  mediaStream.getTracks().forEach((track) => peerConnection.addTrack(track, mediaStream));
-  peerConnection.addEventListener("track", (event) => {
-    remoteVideo.srcObject = event.streams[0];
-    remotePlaceholder.classList.add("hidden");
-  });
-  peerConnection.addEventListener("connectionstatechange", () => {
-    if (peerConnection.connectionState === "connected") {
-      updateConnectionStatus("На связи", "Видео и звук передаются участникам урока.");
-    }
-    if (["failed", "disconnected"].includes(peerConnection.connectionState)) {
+    });
+    livekitRoom.on(LK.RoomEvent.TrackUnsubscribed, (track) => {
+      track.detach();
+    });
+    livekitRoom.on(LK.RoomEvent.ParticipantDisconnected, () => {
+      remoteVideo.srcObject = null;
+      remotePlaceholder.classList.remove("hidden");
+    });
+    livekitRoom.on(LK.RoomEvent.Connected, () => {
+      updateConnectionStatus("На связи", "Видео и звук подключены.");
+    });
+    livekitRoom.on(LK.RoomEvent.Disconnected, () => {
       updateConnectionStatus("Связь прервана", "Переподключитесь к уроку.");
+    });
+    await livekitRoom.connect(lkUrl, lkToken);
+    try {
+      await livekitRoom.localParticipant.enableCameraAndMicrophone();
+      const camPub = livekitRoom.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+      if (camPub?.track) {
+        camPub.track.attach(localVideo);
+        localPlaceholder.classList.add("hidden");
+      }
+      if (state.role === "student") {
+        await livekitRoom.localParticipant.setMicrophoneEnabled(false);
+        await livekitRoom.localParticipant.setCameraEnabled(false);
+      }
+      setMicControl(state.role === "teacher");
+      setCameraControl(state.role === "teacher");
+    } catch {
+      localInitials.textContent = state.profile.initials;
     }
-  });
-  peerConnection.addEventListener("icecandidate", (event) => {
-    if (event.candidate) sendSignal({ type: "candidate", candidate: event.candidate });
-  });
-  if (state.role === "teacher") {
-    peerConnection.createDataChannel("classroom");
-    const offer = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offer);
-    await sendSignal({ type: "offer", description: peerConnection.localDescription });
-    updateConnectionStatus("Урок начат", hasMicrophone
-      ? "Микрофон включен. Когда ученику дадут слово, его экран появится рядом."
-      : "Подключение создано без микрофона. Разрешите доступ и войдите заново.");
-  } else {
-    updateConnectionStatus("Вы на уроке", hasMicrophone
-      ? "Микрофон выключен до разрешения преподавателя."
-      : "Микрофон не разрешен в настройках браузера.");
+    updateConnectionStatus(state.role === "teacher" ? "Урок начат" : "Вы на уроке",
+      state.role === "teacher"
+        ? "Микрофон включен. Ученики подключаются к уроку."
+        : "Микрофон выключен до разрешения преподавателя.");
+  } catch (e) {
+    updateConnectionStatus("Ошибка подключения", `Не удалось подключиться: ${e.message}`);
+    livekitRoom = null;
   }
-  pollingTimer = window.setInterval(receiveSignals, 750);
-  await receiveSignals();
   mediaStarting = false;
 }
 
@@ -1101,8 +1058,8 @@ function closeMeeting() {
       body: JSON.stringify({ lessonId: state.meeting, action: "leave" })
     }).catch(() => {});
   }
-  peerConnection?.close();
-  peerConnection = null;
+  livekitRoom?.disconnect();
+  livekitRoom = null;
   mediaStream?.getTracks().forEach((track) => track.stop());
   mediaStream = null;
   localVideo.srcObject = null;
@@ -1475,7 +1432,8 @@ document.querySelector("#accountButton").addEventListener("click", () => {
   render();
 });
 document.querySelector("#endCall").addEventListener("click", closeMeeting);
-document.querySelector("#micButton").addEventListener("click", async (event) => {
+document.querySelector("#micButton").addEventListener("click", async () => {
+  if (!livekitRoom) return;
   if (state.role === "student" && !activeRoom?.self?.canMic) {
     await api("/video/control", {
       method: "POST",
@@ -1485,21 +1443,24 @@ document.querySelector("#micButton").addEventListener("click", async (event) => 
     await refreshRoom();
     return;
   }
-  const track = mediaStream?.getAudioTracks()[0];
-  if (!track) return;
-  track.enabled = !track.enabled;
-  setMicControl(track.enabled);
+  const LK = window.LivekitClient;
+  const pub = livekitRoom.localParticipant.getTrackPublication(LK.Track.Source.Microphone);
+  const enabled = !pub?.isMuted;
+  await livekitRoom.localParticipant.setMicrophoneEnabled(!enabled);
+  setMicControl(!enabled);
   await refreshRoom();
 });
-document.querySelector("#cameraButton").addEventListener("click", (event) => {
+document.querySelector("#cameraButton").addEventListener("click", async () => {
+  if (!livekitRoom) return;
   if (state.role === "student" && !activeRoom?.self?.canCamera) {
     updateConnectionStatus("Камера заблокирована", "Преподаватель должен сначала разрешить включение камеры.");
     return;
   }
-  const track = mediaStream?.getVideoTracks()[0];
-  if (!track) return;
-  track.enabled = !track.enabled;
-  setCameraControl(track.enabled);
+  const LK = window.LivekitClient;
+  const pub = livekitRoom.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+  const enabled = !pub?.isMuted;
+  await livekitRoom.localParticipant.setCameraEnabled(!enabled);
+  setCameraControl(!enabled);
   refreshRoom();
 });
 handButton.addEventListener("click", async () => {
@@ -1559,24 +1520,18 @@ document.querySelector("#lessonChatForm").addEventListener("submit", async (even
   }
 });
 document.querySelector("#shareButton").addEventListener("click", async (event) => {
-  if (!peerConnection || !mediaStream || sharingScreen) return;
+  if (!livekitRoom || sharingScreen) return;
   try {
-    const screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
-    const screenTrack = screen.getVideoTracks()[0];
-    const sender = peerConnection.getSenders().find((item) => item.track?.kind === "video");
-    if (!sender) throw new Error("No outgoing video track");
-    await sender.replaceTrack(screenTrack);
-    localVideo.srcObject = screen;
+    await livekitRoom.localParticipant.setScreenShareEnabled(true);
     sharingScreen = true;
     event.currentTarget.classList.add("active");
     event.currentTarget.setAttribute("aria-pressed", "true");
-    screenTrack.addEventListener("ended", async () => {
-      const cameraTrack = mediaStream.getVideoTracks()[0];
-      await sender.replaceTrack(cameraTrack);
-      localVideo.srcObject = mediaStream;
-      sharingScreen = false;
-      event.currentTarget.classList.remove("active");
-      event.currentTarget.setAttribute("aria-pressed", "false");
+    livekitRoom.once(window.LivekitClient.RoomEvent.LocalTrackUnpublished, (pub) => {
+      if (pub.source === window.LivekitClient.Track.Source.ScreenShare) {
+        sharingScreen = false;
+        event.currentTarget.classList.remove("active");
+        event.currentTarget.setAttribute("aria-pressed", "false");
+      }
     });
   } catch {
     updateConnectionStatus("Экран не выбран", "Видеозвонок продолжается без демонстрации экрана.");
